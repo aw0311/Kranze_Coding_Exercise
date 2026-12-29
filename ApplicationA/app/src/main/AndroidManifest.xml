@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <permission
         android:name="com.example.applicationa.permission.ACCESS_ALBUMS"
-        android:protectionLevel="signature" />
+        android:protectionLevel="normal" />
     <application
         android:name=".AlbumApplication"
         android:allowBackup="true"
@@ -19,8 +19,7 @@
             android:name=".provider.AlbumContentProvider"
             android:authorities="com.example.applicationa.provider"
             android:exported="true"
-            android:readPermission="com.example.applicationa.permission.ACCESS_ALBUMS"
-            android:writePermission="com.example.applicationa.permission.ACCESS_ALBUMS" />
+            android:permission="com.example.applicationa.permission.ACCESS_ALBUMS"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

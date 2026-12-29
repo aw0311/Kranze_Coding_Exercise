@@ -11,7 +11,7 @@ class AlbumRepository(
     private val albumApi: AlbumAPI
 ) {
     // Get all albums from room
-    suspend fun getAlbums(): Flow<List<AlbumEntity>> {
+    fun getAlbums(): Flow<List<AlbumEntity>> {
         return albumDao.getAllAlbums()
     }
 
