@@ -26,14 +26,6 @@ class MainActivity : AppCompatActivity() {
 
             try {
 
-                // Request an album from TheAudioDB
-                val success = app.albumRepo.fetchAlbum(
-                    artist = "pink floyd",
-                    albumTitle = "wish you were here"
-                )
-
-                Log.d("ALBUM_TEST", "Fetch successful: $success")
-
                 // Retrieve albums from Room
                 val albums = withContext(Dispatchers.IO) {
                     app.albumRepo.getAlbums().first()

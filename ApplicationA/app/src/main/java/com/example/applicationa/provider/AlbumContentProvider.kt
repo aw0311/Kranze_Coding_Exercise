@@ -92,21 +92,19 @@ class AlbumContentProvider : ContentProvider() {
         val artist = values?.getAsString("artist")
             ?: return null
 
-        val id = runBlocking {
+        val album = runBlocking {
 
-            albumRepository.addAlbum(
-                AlbumEntity(
-                    title = title,
-                    artist = artist
-                )
+            albumRepository.fetchAlbum(
+                    artist = artist,
+                    albumTitle = title
             )
         }
 
-        if (id == -1L) return null
+        if (album == null) return null
 
         val newUri = ContentUris.withAppendedId(
             ALBUM_URI,
-            id
+            album.id.toLong()
         )
 
         context!!.contentResolver.notifyChange(

@@ -1,6 +1,7 @@
 package com.example.applicationb;
 
 import android.database.ContentObserver;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -120,10 +121,27 @@ public class MainActivity extends AppCompatActivity {
 
                         if (existingAlbum == null) {
 
-                            albumResolver.addAlbum(
+                            Uri result = albumResolver.addAlbum(
                                     title,
                                     artist
                             );
+
+                            runOnUiThread(() -> {
+
+                                if (result == null) {
+                                    Toast.makeText(
+                                            this,
+                                            "Album not found!",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                } else {
+                                    Toast.makeText(
+                                            this,
+                                            "Album added successfully!",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                }
+                            });
 
                         } else {
 
