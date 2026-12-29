@@ -18,8 +18,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
+/**
+ * ContentProvider that allows other applications to access
+ * and manage albums stored in Application A's Room database.
+ */
 class AlbumContentProvider : ContentProvider() {
 
+    /**
+     * Contains the authority, path and URI used to access albums.
+     */
     companion object {
         const val AUTHORITY = "com.example.applicationa.provider"
 
@@ -29,15 +36,32 @@ class AlbumContentProvider : ContentProvider() {
             Uri.parse("content://$AUTHORITY/$PATH_ALBUMS")
     }
 
+    /**
+     * Initializes the AlbumRepository instance.
+     */
     private val albumRepository by lazy {
         (context!!.applicationContext as AlbumApplication).albumRepo
     }
 
+    /**
+     * Initializes the ContentProvider.
+     *
+     * @return true if the provider is successfully initialized, false otherwise.
+     */
     override fun onCreate(): Boolean {
         return true
     }
 
-    // Retrieve albums
+    /**
+     * Retrieves albums from the Room database.
+     *
+     * @param uri - The URI identifying the requested album or collection.
+     * @param projection - The columns to include in the result set.
+     * @param selection - The selection criteria for the query.
+     * @param selectionArgs - The arguments for the selection criteria.
+     * @param sortOrder - The sort order for the result set.
+     * @return A Cursor containing the requested albums.
+     */
     override fun query(
         uri: Uri,
         projection: Array<out String>?,
@@ -80,7 +104,13 @@ class AlbumContentProvider : ContentProvider() {
         return cursor
     }
 
-    // Insert album
+    /**
+     * Inserts a new album into the Room database.
+     *
+     * @param uri - The URI identifying the album collection.
+     * @param values - The title and artist for the new album, given by the requesting application.
+     * @return The URI for the newly inserted album, or null if insertion fails.
+     */
     override fun insert(
         uri: Uri,
         values: ContentValues?
@@ -115,7 +145,15 @@ class AlbumContentProvider : ContentProvider() {
         return newUri
     }
 
-    // Update album
+    /**
+     * Updates an existing album in the Room database.
+     *
+     * @param uri - The URI identifying the album to be updated.
+     * @param values - The new title and artist for the album, given by the requesting application.
+     * @param selection - The selection criteria for the update.
+     * @param selectionArgs - The arguments for the selection criteria.
+     * @return The number of albums updated, or 0 if the update fails.
+     */
     override fun update(
         uri: Uri,
         values: ContentValues?,
@@ -157,7 +195,14 @@ class AlbumContentProvider : ContentProvider() {
         return 0
     }
 
-    // Delete album
+    /**
+     * Deletes an album from the Room database.
+     *
+     * @param uri - The URI identifying the album to be deleted.
+     * @param selection - The selection criteria for the deletion.
+     * @param selectionArgs - The arguments for the selection criteria.
+     * @return The number of albums deleted, or 0 if the deletion fails.
+     */
     override fun delete(
         uri: Uri,
         selection: String?,
@@ -188,13 +233,8 @@ class AlbumContentProvider : ContentProvider() {
         return 0
     }
 
-    // Return the MIME type
-    override fun getType(uri: Uri): String {
-
-        return if (uri.lastPathSegment == PATH_ALBUMS) {
-            "vnd.android.cursor.dir/vnd.$AUTHORITY.$PATH_ALBUMS"
-        } else {
-            "vnd.android.cursor.item/vnd.$AUTHORITY.$PATH_ALBUMS"
-        }
+    override fun getType(p0: Uri): String? {
+        TODO("Not yet implemented")
     }
+
 }

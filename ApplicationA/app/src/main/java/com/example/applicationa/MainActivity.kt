@@ -12,13 +12,28 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Main activity for Application A.
+ *
+ * Tests the retrieval of albums stored in the Room database
+ * through the AlbumRepository and logs the retrieved information.
+ */
 class MainActivity : AppCompatActivity() {
+
+    /**
+     * Initializes the activity and starts the album retrieval test.
+     *
+     * @param savedInstanceState - previously saved activity state.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         testAlbumRequest()
     }
 
+    /**
+     * Retrieves all albums from the Room database using AlbumRepository.
+     */
     private fun testAlbumRequest() {
         val app = application as AlbumApplication
 
@@ -26,12 +41,10 @@ class MainActivity : AppCompatActivity() {
 
             try {
 
-                // Retrieve albums from Room
                 val albums = withContext(Dispatchers.IO) {
                     app.albumRepo.getAlbums().first()
                 }
 
-                // Print every album stored in Room
                 albums.forEach { album ->
 
                     Log.d(

@@ -5,35 +5,32 @@ import com.example.applicationa.data.room.AlbumDao
 import com.example.applicationa.data.room.AlbumEntity
 import kotlinx.coroutines.flow.Flow
 
-// Repository which handles room storage and ktor
+/**
+ * Repository class for handling album-related operations.
+ */
 class AlbumRepository(
     private val albumDao: AlbumDao,
     private val albumApi: AlbumAPI
 ) {
-    // Get all albums from room
+
+    /**
+     * Retrieves all albums from the database.
+     *
+     * @return Flow of a list of AlbumEntity objects.
+     */
     fun getAlbums(): Flow<List<AlbumEntity>> {
         return albumDao.getAllAlbums()
     }
 
+    /**
+     * Fetches an album from the API and adds it to the database.
+     *
+     * @param artist - Name of the artist.
+     * @param albumTitle - Title of the album.
+     * @return AlbumEntity object representing the fetched album, or null if no match.
+     */
     suspend fun fetchAlbum(artist: String, albumTitle: String): AlbumEntity? {
         val albums = albumApi.getAlbums(artist, albumTitle)
-
-        android.util.Log.d(
-            "ALBUM_REPOSITORY",
-            "Searching for: $albumTitle by $artist"
-        )
-
-        android.util.Log.d(
-            "ALBUM_REPOSITORY",
-            "Number of albums returned: ${albums.size}"
-        )
-
-        albums.forEach {
-            android.util.Log.d(
-                "ALBUM_REPOSITORY",
-                "Found: ${it.title} by ${it.artist}"
-            )
-        }
 
         val requestedAlbum = albums.firstOrNull {
             it.title?.trim()?.equals(
@@ -55,22 +52,30 @@ class AlbumRepository(
         return albumEntity.copy(id = id.toInt())
     }
 
-    // Get an album by id from room
+    /**
+     * Retrieves an album by its ID from the database.
+     *
+     * @param id - ID of the album.
+     * @return AlbumEntity object representing the retrieved album, or null if not found.
+     */
     suspend fun getAlbumById(id: Int): AlbumEntity? {
         return albumDao.getAlbumById(id)
     }
 
-    // Add an album to room
-    suspend fun addAlbum(album: AlbumEntity): Long {
-        return albumDao.addAlbum(album)
-    }
-
-    // Update an album in room
+    /**
+     * Updates an existing album in the database.
+     *
+     * @param album - AlbumEntity object representing the updated album.
+     */
     suspend fun updateAlbum(album: AlbumEntity) {
         albumDao.updateAlbum(album)
     }
 
-    // Delete an album from room
+    /**
+     * Deletes an album from the database.
+     *
+     * @param album - AlbumEntity object representing the album to be deleted.
+     */
     suspend fun deleteAlbum(album: AlbumEntity) {
         albumDao.deleteAlbum(album)
     }

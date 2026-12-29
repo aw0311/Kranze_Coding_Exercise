@@ -8,7 +8,11 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
-// Data Access Object (DAO) for our room database
+/**
+ * Data Access Object for the AlbumEntity.
+ *
+ * Defines the database operations used to retrieve, add, update, and delete albums.
+ */
 @Dao
 interface AlbumDao {
 

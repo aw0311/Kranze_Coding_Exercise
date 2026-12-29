@@ -10,7 +10,24 @@ import io.ktor.client.request.parameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
+/**
+ * Handles API requests to TheAudioDB to retrieve album information.
+ *
+ * Uses Ktor HTTP Client to communicate with TheAudioDB API
+ * and Kotlinx Serialization for JSON parsing.
+ */
 class AlbumAPI {
+
+    /**
+     * Base URL for TheAudioDB API.
+     */
+    companion object {
+        const val ALBUMS_URL = "https://www.theaudiodb.com/api/v1/json/123/searchalbum.php"
+    }
+
+    /**
+     * HTTP client configured with JSON content negotiation and request timeouts.
+     */
     private val client = HttpClient(Android) {
         install(ContentNegotiation) {
             json(Json {
@@ -26,6 +43,13 @@ class AlbumAPI {
         }
     }
 
+    /**
+     * Searches TheAudioDB for albums matching the provided artist and title.
+     *
+     * @param artist - name of the artist.
+     * @param title - title of the album.
+     * @return List of AlbumDto objects representing the search results.
+     */
     suspend fun getAlbums(artist: String, title: String):List<AlbumDto> {
         val response: AlbumResponse = client.get(ALBUMS_URL) {
             parameter("s", artist)
@@ -38,10 +62,6 @@ class AlbumAPI {
         )
 
         return response.albums ?: emptyList()
-    }
-
-    companion object {
-        private const val ALBUMS_URL = "https://www.theaudiodb.com/api/v1/json/123/searchalbum.php"
     }
 
 }

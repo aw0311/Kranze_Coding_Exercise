@@ -5,9 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-// Create the room database
+/**
+ * Represents the Room database for albums.
+ */
 @Database(entities = [AlbumEntity::class], version = 2, exportSchema = false)
 abstract class AlbumDatabase : RoomDatabase() {
+    /**
+     * Retrieves the DAO for albums.
+     */
     abstract fun albumDao(): AlbumDao
 
 }

@@ -1,7 +1,6 @@
+
 package com.example.applicationb;
 
-import android.database.ContentObserver;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -10,45 +9,61 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.applicationb.data.Album;
 import com.example.applicationb.data.AlbumAdapter;
-import com.example.applicationb.data.AlbumContentResolver;
+import com.example.applicationb.viewmodel.AlbumViewModel;
 
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
+/**
+ * Main activity of Application B.
+ *
+ * Displays albums retrieved from Application A and allows users
+ * to add, edit and delete albums.
+ *
+ * Uses AlbumViewModel to manage album data and observe changes
+ * from Application A.
+ */
 public class MainActivity extends AppCompatActivity {
 
-    private AlbumContentResolver albumResolver;
+    private AlbumViewModel albumViewModel;
     private AlbumAdapter albumAdapter;
-    private ContentObserver albumObserver;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    /**
+     * Initialises the activity, creates the ViewModel,
+     * sets up the RecyclerView and observes album data.
+     *
+     * @param savedInstanceState - previously saved activity state.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        albumResolver = new AlbumContentResolver(getContentResolver());
+        albumViewModel = new ViewModelProvider(
+                this,
+                new AlbumViewModel.Factory(getContentResolver())
+        ).get(AlbumViewModel.class);
 
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         Button btnAddAlbum = findViewById(R.id.btnAddAlbum);
 
-        albumAdapter = new AlbumAdapter(new AlbumAdapter.AlbumListener() {
-            @Override
-            public void onEdit(Album album) {
-                showAlbumDialog(album);
-            }
+        albumAdapter = new AlbumAdapter(
+                new AlbumAdapter.AlbumListener() {
 
-            @Override
-            public void onDelete(Album album) {
-                deleteAlbum(album);
-            }
-        });
+                    @Override
+                    public void onEdit(Album album) {
+                        showAlbumDialog(album);
+                    }
+
+                    @Override
+                    public void onDelete(Album album) {
+                        deleteAlbum(album);
+                    }
+                }
+        );
 
         recyclerView.setLayoutManager(
                 new LinearLayoutManager(this)
@@ -56,24 +71,34 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView.setAdapter(albumAdapter);
 
+        albumViewModel.getAlbums().observe(this, albums -> {
+            albumAdapter.setAlbums(albums);
+        });
+
+        albumViewModel.getMessage().observe(this, message -> {
+
+            if (message != null) {
+                Toast.makeText(
+                        this,
+                        message,
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+        });
+
         btnAddAlbum.setOnClickListener(v ->
                 showAlbumDialog(null)
         );
-
-        loadAlbums();
     }
 
-    private void loadAlbums() {
-        executor.execute(() -> {
-            List<Album> albums = albumResolver.getAlbums();
-
-            runOnUiThread(() -> {
-                albumAdapter.setAlbums(albums);
-            });
-        });
-    }
-
+    /**
+     * Displays a dialog allowing the user to add a new album
+     * or edit an existing album.
+     *
+     * @param existingAlbum - the album to edit, or null when adding.
+     */
     private void showAlbumDialog(Album existingAlbum) {
+
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(40, 20, 40, 0);
@@ -87,7 +112,6 @@ public class MainActivity extends AppCompatActivity {
         layout.addView(titleInput);
         layout.addView(artistInput);
 
-        // If editing, fill in existing information
         if (existingAlbum != null) {
             titleInput.setText(existingAlbum.getTitle());
             artistInput.setText(existingAlbum.getArtist());
@@ -109,58 +133,39 @@ public class MainActivity extends AppCompatActivity {
                             artistInput.getText().toString().trim();
 
                     if (title.isEmpty() || artist.isEmpty()) {
+
                         Toast.makeText(
                                 this,
                                 "Enter both title and artist",
                                 Toast.LENGTH_SHORT
                         ).show();
+
                         return;
                     }
 
-                    executor.execute(() -> {
+                    if (existingAlbum == null) {
 
-                        if (existingAlbum == null) {
+                        albumViewModel.addAlbum(title, artist);
 
-                            Uri result = albumResolver.addAlbum(
-                                    title,
-                                    artist
-                            );
+                    } else {
 
-                            runOnUiThread(() -> {
+                        Album updatedAlbum = new Album(
+                                existingAlbum.getId(),
+                                title,
+                                artist
+                        );
 
-                                if (result == null) {
-                                    Toast.makeText(
-                                            this,
-                                            "Album not found!",
-                                            Toast.LENGTH_SHORT
-                                    ).show();
-                                } else {
-                                    Toast.makeText(
-                                            this,
-                                            "Album added successfully!",
-                                            Toast.LENGTH_SHORT
-                                    ).show();
-                                }
-                            });
-
-                        } else {
-
-                            Album updatedAlbum = new Album(
-                                    existingAlbum.getId(),
-                                    title,
-                                    artist
-                            );
-
-                            albumResolver.updateAlbum(updatedAlbum);
-                        }
-
-                        loadAlbums();
-                    });
+                        albumViewModel.updateAlbum(updatedAlbum);
+                    }
                 })
                 .show();
     }
 
-    // Delete an album
+    /**
+     * Displays a confirmation dialog before deleting an album.
+     *
+     * @param album - the album selected for deletion.
+     */
     private void deleteAlbum(Album album) {
 
         new AlertDialog.Builder(this)
@@ -171,21 +176,9 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
 
-                    executor.execute(() -> {
+                    albumViewModel.deleteAlbum(album.getId());
 
-                        albumResolver.deleteAlbum(
-                                album.getId()
-                        );
-
-                        loadAlbums();
-                    });
                 })
                 .show();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 }

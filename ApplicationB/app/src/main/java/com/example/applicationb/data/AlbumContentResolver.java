@@ -12,6 +12,12 @@ import android.os.Looper;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Handles communication between Application B and Application A's ContentProvider.
+ *
+ * Allows Application B to retrieve, insert, update, and delete albums, as well as
+ * listen for changes to the album database.
+ */
 public class AlbumContentResolver {
 
     private static final String AUTHORITY =
@@ -19,16 +25,26 @@ public class AlbumContentResolver {
 
     private static final String PATH_ALBUMS = "albums";
 
+    /**
+     * URI used to access the albums stored in Application A.
+     */
     public static final Uri ALBUM_URI =
             Uri.parse("content://" + AUTHORITY + "/" + PATH_ALBUMS);
 
     private final ContentResolver contentResolver;
 
+    /**
+     * Constructor for the AlbumContentResolver.
+     * @param contentResolver - The ContentResolver used to access Application A's content provider.
+     */
     public AlbumContentResolver(ContentResolver contentResolver) {
         this.contentResolver = contentResolver;
     }
 
-    // Retrieve all albums from Application A
+    /**
+     * Retrieves a list of albums from Application A.
+     * @return - A list of albums containing their IDs, titles, and artists.
+     */
     public List<Album> getAlbums() {
 
         List<Album> albums = new ArrayList<>();
@@ -68,7 +84,12 @@ public class AlbumContentResolver {
         return albums;
     }
 
-    // Add an album
+    /**
+     * Adds a new album to Application A.
+     * @param title - The title of the album.
+     * @param artist - The artist of the album.
+     * @return - The URI of the newly added album, or null if insertion fails.
+     */
     public Uri addAlbum(String title, String artist) {
 
         ContentValues values = new ContentValues();
@@ -79,7 +100,11 @@ public class AlbumContentResolver {
         return contentResolver.insert(ALBUM_URI, values);
     }
 
-    // Update an album
+    /**
+     * Updates an existing album in Application A.
+     * @param album - The album to update.
+     * @return - The number albums updated.
+     */
     public int updateAlbum(Album album) {
 
         ContentValues values = new ContentValues();
@@ -100,7 +125,11 @@ public class AlbumContentResolver {
         );
     }
 
-    // Delete an album
+    /**
+     * Deletes an album from Application A.
+     * @param albumId - The ID of the album to delete.
+     * @return - The number of albums deleted.
+     */
     public int deleteAlbum(int albumId) {
 
         Uri albumUri = ContentUris.withAppendedId(
@@ -115,7 +144,15 @@ public class AlbumContentResolver {
         );
     }
 
-    // Listen for album changes
+    /**
+     * Registers a listener for changes to the album database.
+     *
+     * When Application A changes an album, the supplied callback
+     * is executed on the main thread.
+     *
+     * @param onAlbumsChanged - Callback to be executed when albums change.
+     * @return - The registered ContentObserver.
+     */
     public ContentObserver registerAlbumObserver(
             Runnable onAlbumsChanged) {
 
@@ -139,7 +176,10 @@ public class AlbumContentResolver {
         return observer;
     }
 
-    // Stop listening for changes
+    /**
+     * Unregisters a previously registered ContentObserver.
+     * @param observer - The ContentObserver to unregister.
+     */
     public void unregisterAlbumObserver(ContentObserver observer) {
 
         contentResolver.unregisterContentObserver(observer);
