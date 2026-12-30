@@ -69,9 +69,7 @@ public class AlbumAdapter extends RecyclerView.Adapter<AlbumAdapter.AlbumViewHol
      */
     @NonNull
     @Override
-    public AlbumViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType) {
+    public AlbumViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
 
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.album_item, parent, false);
@@ -89,9 +87,7 @@ public class AlbumAdapter extends RecyclerView.Adapter<AlbumAdapter.AlbumViewHol
      * @param position The position of the album within the list.
      */
     @Override
-    public void onBindViewHolder(
-            @NonNull AlbumViewHolder holder,
-            int position) {
+    public void onBindViewHolder(AlbumViewHolder holder, int position) {
 
         Album album = albums.get(position);
 
@@ -131,7 +127,7 @@ public class AlbumAdapter extends RecyclerView.Adapter<AlbumAdapter.AlbumViewHol
          * Constructor for the AlbumViewHolder, initializing the album item views.
          * @param itemView - The View representing the album item.
          */
-        public AlbumViewHolder(@NonNull View itemView) {
+        public AlbumViewHolder(View itemView) {
             super(itemView);
 
             txtTitle = itemView.findViewById(R.id.txtTitle);

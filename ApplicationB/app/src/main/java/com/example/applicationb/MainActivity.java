@@ -42,10 +42,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        albumViewModel = new ViewModelProvider(
-                this,
-                new AlbumViewModel.Factory(getContentResolver())
-        ).get(AlbumViewModel.class);
+        albumViewModel = new ViewModelProvider(this, new AlbumViewModel.Factory(getContentResolver())).get(AlbumViewModel.class);
 
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         Button btnAddAlbum = findViewById(R.id.btnAddAlbum);
@@ -65,9 +62,7 @@ public class MainActivity extends AppCompatActivity {
                 }
         );
 
-        recyclerView.setLayoutManager(
-                new LinearLayoutManager(this)
-        );
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         recyclerView.setAdapter(albumAdapter);
 

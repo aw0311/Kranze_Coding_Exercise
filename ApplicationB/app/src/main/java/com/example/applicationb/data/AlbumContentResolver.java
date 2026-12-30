@@ -153,12 +153,9 @@ public class AlbumContentResolver {
      * @param onAlbumsChanged - Callback to be executed when albums change.
      * @return - The registered ContentObserver.
      */
-    public ContentObserver registerAlbumObserver(
-            Runnable onAlbumsChanged) {
+    public ContentObserver registerAlbumObserver(Runnable onAlbumsChanged) {
 
-        ContentObserver observer = new ContentObserver(
-                new Handler(Looper.getMainLooper())) {
-
+        ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
             @Override
             public void onChange(boolean selfChange) {
                 super.onChange(selfChange);

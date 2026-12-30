@@ -56,11 +56,6 @@ class AlbumAPI {
             parameter("a", title)
         }.body()
 
-        android.util.Log.d(
-            "ALBUM_API",
-            "Albums returned: ${response.albums}"
-        )
-
         return response.albums ?: emptyList()
     }
 

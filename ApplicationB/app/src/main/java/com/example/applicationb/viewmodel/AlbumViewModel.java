@@ -27,14 +27,11 @@ public class AlbumViewModel extends ViewModel {
 
     private final AlbumContentResolver albumResolver;
 
-    private final MutableLiveData<List<Album>> albums =
-            new MutableLiveData<>();
+    private final MutableLiveData<List<Album>> albums = new MutableLiveData<>();
 
-    private final MutableLiveData<String> message =
-            new MutableLiveData<>();
+    private final MutableLiveData<String> message = new MutableLiveData<>();
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private ContentObserver albumObserver;
 

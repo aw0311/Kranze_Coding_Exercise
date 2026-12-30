@@ -39,10 +39,7 @@ class AlbumApplication : Application() {
      * AlbumRepository instance used to handle album storage and retrieval.
      */
     val albumRepo by lazy {
-        AlbumRepository(
-            db.albumDao(),
-            albumApi
-        )
+        AlbumRepository(db.albumDao(), albumApi)
     }
 }
 

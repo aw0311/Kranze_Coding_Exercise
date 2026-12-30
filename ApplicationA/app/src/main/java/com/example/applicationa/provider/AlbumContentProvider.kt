@@ -62,13 +62,7 @@ class AlbumContentProvider : ContentProvider() {
      * @param sortOrder - The sort order for the result set.
      * @return A Cursor containing the requested albums.
      */
-    override fun query(
-        uri: Uri,
-        projection: Array<out String>?,
-        selection: String?,
-        selectionArgs: Array<out String>?,
-        sortOrder: String?
-    ): Cursor {
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
 
         val cursor = MatrixCursor(
             arrayOf("id", "title", "artist")
@@ -111,10 +105,7 @@ class AlbumContentProvider : ContentProvider() {
      * @param values - The title and artist for the new album, given by the requesting application.
      * @return The URI for the newly inserted album, or null if insertion fails.
      */
-    override fun insert(
-        uri: Uri,
-        values: ContentValues?
-    ): Uri? {
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
 
         val title = values?.getAsString("title")
             ?: return null
@@ -154,12 +145,7 @@ class AlbumContentProvider : ContentProvider() {
      * @param selectionArgs - The arguments for the selection criteria.
      * @return The number of albums updated, or 0 if the update fails.
      */
-    override fun update(
-        uri: Uri,
-        values: ContentValues?,
-        selection: String?,
-        selectionArgs: Array<out String>?
-    ): Int {
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int {
 
         val id = ContentUris.parseId(uri).toInt()
 
@@ -203,11 +189,7 @@ class AlbumContentProvider : ContentProvider() {
      * @param selectionArgs - The arguments for the selection criteria.
      * @return The number of albums deleted, or 0 if the deletion fails.
      */
-    override fun delete(
-        uri: Uri,
-        selection: String?,
-        selectionArgs: Array<out String>?
-    ): Int {
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int {
 
         val id = ContentUris.parseId(uri).toInt()
 
